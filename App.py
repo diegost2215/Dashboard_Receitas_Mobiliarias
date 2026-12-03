@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 
 ano_atual = 2025
-color_palete = list(px.colors.qualitative.T10) + list(px.colors.qualitative.Antique) 
+color_palete = list(px.colors.qualitative.T10) + list(px.colors.qualitative.Antique)
 st.set_page_config(layout ="wide", initial_sidebar_state="auto", page_title='Painel de Receitas Mobiliárias', page_icon=':material/monitoring:')
 
 local_VA_CNAE = 'files/VAS_anuais.xlsx'
@@ -108,21 +108,21 @@ with st.container(border=True):
   df_total_anual["Crescimento Serviços % (todos itens)"] = df_total_anual['Valor serviços'].pct_change() * 100
   df_total_anual["Crescimento ISS % (todos itens)"] = df_total_anual['ISS Total NFSE'].pct_change() * 100
 
-  pills_options_ISS_bar = ["ISS (todos itens)", "ISS por item da lista²", "Valor dos Serviços (item da lista)",
+  pills_options_ISS_bar = ["ISS (todos itens)", "ISS por item da lista", "Valor dos Serviços (item da lista)",
                            "Valor dos Serviços (todos itens)", "Crescimento anual ISS % (todos itens)", "Crescimento anual Serviços % (todos itens)", 'Notas emitidas por item', 'Notas Emitidas Total']
   pills_options_ISS_line = ["Inativo", "ISS (todos itens)", "Valor dos Serviços (todos itens)",
                             "Crescimento anual ISS % (todos itens)", "Crescimento anual Serviços % (todos itens)"]
 
   option_ISS_bar = st.pills("Informação Barras", options=pills_options_ISS_bar, selection_mode ='single', default = pills_options_ISS_bar[0], required=True, width='stretch')
   option_ISS_line = st.pills("Informação Linhas", options=pills_options_ISS_line, selection_mode ='single', default = pills_options_ISS_line[0], required=True, width='stretch')
-  servicos_selecionados_disabled = False if option_ISS_bar in ["ISS por item da lista²", "Valor dos Serviços (item da lista)", 'Notas emitidas por item'] else True
+  servicos_selecionados_disabled = False if option_ISS_bar in ["ISS por item da lista", "Valor dos Serviços (item da lista)", 'Notas emitidas por item'] else True
   servicos_selecionados = st.multiselect("Selecione os Serviços", options = list(df_todos_item['Desc. Item lista'].unique()),
                                         default =list(df_todos_item['Desc. Item lista'].unique())[0],  disabled =servicos_selecionados_disabled)
   df_item = df_todos_item[df_todos_item['Desc. Item lista'].isin(servicos_selecionados)]
-  df_item.sort_values(by='Ano')
+  df_item.sort_values(by='Ano', inplace=True)   ###Alterado 02/12 para garantir adequação dos eixos X
 
   dict_pills_ISS = {"ISS (todos itens)":(df_total_anual, 'ISS Total NFSE'),
-                  "ISS por item da lista²":(df_item, 'ISS Total NFSE'),
+                  "ISS por item da lista":(df_item, 'ISS Total NFSE'),
                   "Valor dos Serviços (item da lista)":(df_item, 'Valor serviços'),
                   "Valor dos Serviços (todos itens)":(df_total_anual, 'Valor serviços'),
                   "Crescimento anual ISS % (todos itens)":(df_total_anual, "Crescimento ISS % (todos itens)"),
@@ -133,7 +133,7 @@ with st.container(border=True):
 
   # Criando a figura
   # Adicionando as Barras
-  if option_ISS_bar in ["ISS por item da lista²", "Valor dos Serviços (item da lista)", 'Notas emitidas por item']:
+  if option_ISS_bar in ["ISS por item da lista", "Valor dos Serviços (item da lista)", 'Notas emitidas por item']:
     fig_1a = px.bar(
         x=(dict_pills_ISS[option_ISS_bar][0])['Ano'],
         y=(dict_pills_ISS[option_ISS_bar][0])[dict_pills_ISS[option_ISS_bar][1]],
@@ -213,7 +213,7 @@ with st.container(border=True):
 
 
 with st.container(border=True):
-  coluna_2a, coluna_2b = st.columns([0.5, 0.5])
+  coluna_2a, coluna_2b = st.columns([0.5, 0.5], border=True)    #Adicionadas bordas
   with coluna_2a:
     VA_IPM_options = ['VA Total', 'IPM', 'Repasse ICMS (Transparência/Parcial¹) R$ mi.']
     option_VA_IPM_ = st.pills("Selecione a Informação", options=VA_IPM_options, selection_mode ='single', default = VA_IPM_options[0], required=True, width='stretch')
@@ -229,7 +229,7 @@ with st.container(border=True):
     Simples_consolidado = Arrecadacoes_Simples.groupby('Ano', as_index=False)['Arrecadação Simples'].sum()
     #Simples_Pills_options = ['Arrecadação Simples', 'Valor Serviços Simples', 'Aliquota Média Simples', 'Notas Emitidas Simples']
     Simples_Pills_options = ['Arrecadação Simples']
-    option_Simples_bar = st.pills("Selecione a Informação", options=Simples_Pills_options, selection_mode ='single', default = Simples_Pills_options[0], required=True, width='stretch')    
+    option_Simples_bar = st.pills("Selecione a Informação", options=Simples_Pills_options, selection_mode ='single', default = Simples_Pills_options[0], required=True, width='stretch')
     fig_2b = px.bar(Simples_consolidado[Simples_consolidado['Ano']>=2019],
         x='Ano',
         y=option_Simples_bar,
@@ -292,3 +292,15 @@ with st.container(border=True):
     )
 
     st.plotly_chart(fig_4a,  use_container_width=True,    width="stretch")
+
+with st.container(border=True):
+  text_observations = """
+      1 - As informações envolvendo valores de serviço foram extraídas do Portal NFSE e não incluem a DESIF (instituições financeiras).
+      2 - Salvo quando explícito, as informações de arrecadação de ISS não incluem a DESIF (instituições financeiras) e o Simples Nacional/MEI. Estes itens são apurados em sistemas apartados. Dados do Simples Nacional encontram-se disponíveis em "https://demonstrativos.apps.bb.com.br/arrecadacao-federal". Há uma discrepância de um mês em virtude do estimado "delay" entre as competências de declaração e arrecadação.
+      3 - O valor adicionado de ICMS, bem como IPM (Índice de Participação dos Municípios) são divulgados pela Receita Estadual ("https://www.sef.sc.gov.br/transparencias/valor-adicionado-por-municipio-e-atividade" e "https://www.sef.sc.gov.br/transparencias/valor-adicionado-e-indice-de-participacao-dos-municipios-no-icms").
+      4 - Os dados de repasses de ICMS foram extraídos do Portal da Transparência Municipal ("https://portaltransparencia.itajai.sc.gov.br/epublica-portal/#/itajai/portal?entidade=411"). Para 2026, os dados são parciais (até novembro)
+      5 - Eventuais diferenças entre o Portal da Tranparência e dados aqui apresentados se dão em virtude do tipo de informação: No portal da transparência constam valores efetivamente arrecadados (inclusive dívida ativa, multas, juros, DESIF). Por sua vez, os valores aqui apresentados são os declarados pelos contribuintes em suas NFS-e.
+      """
+  with st.expander("Observações:", expanded=False, *, key=None, icon=None, type="default", width="stretch"):
+    st.text(text_observations)
+
