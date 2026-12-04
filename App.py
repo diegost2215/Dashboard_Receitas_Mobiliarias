@@ -268,7 +268,7 @@ with st.container(border=True):
   )
 
 
-  fig_3a.update_traces(textinfo='label+value+percentParent')
+  fig_3a.update_traces(textinfo='label+value+percent parent')
   fig_3a.update_traces(hovertemplate='%{label}<br>',textfont=dict(size=16), marker=dict(cornerradius=8), marker_line_color="black")
   fig_3a.update_layout(margin=dict(t=2, b=2, l=2, r=2))
   fig_3a.update_layout(colorway=color_palete)
