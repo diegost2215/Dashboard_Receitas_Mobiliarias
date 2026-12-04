@@ -256,7 +256,7 @@ with st.container(border=True):
   elif dado_px_tree == 'Valor Adicionado-SC':
     VA_CNAE_anual = VA_CNAE[VA_CNAE['Ano']==str(ano_atual-1)]
     VA_CNAE_anual['Valor Adicionado_div_mi'] = VA_CNAE_anual['Valor Adicionado']/1000000    
-    fig_3a = px.treemap(VA_CNAE_anual, path=['Ano','Seção Cnae', 'Divisão Cnae','Descrição Atividade'], values='Valor Adicionado_div_mi', maxdepth=2)
+    fig_3a = px.treemap(VA_CNAE_anual, path=['Ano','Seção Cnae', 'Divisão Cnae','Descrição Atividade', 'Município'], values='Valor Adicionado_div_mi', maxdepth=2)
     fig_3a.update_traces(texttemplate="%{label}</b><br>R$ %{value:,.2f} Mi.<br>%{percentRoot:.1%}")
   else:
     df_px_tree = Dados_nfse[Dados_nfse['Ano']==str(ano_atual)]
