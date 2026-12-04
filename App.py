@@ -48,7 +48,7 @@ def load_data():
 
   VA_CNAE = pd.DataFrame()
   for ano in range(2020,2025):
-    temp = pd.read_excel(local_VA_CNAE, sheet_name = str(ano))
+    temp = pd.read_excel(local_VA_CNAE, sheet_name = str(ano), dtype {'Grupo CNAE':str})
     temp.insert(0, 'Ano', str(ano))
     VA_CNAE = pd.concat([VA_CNAE, temp], axis=0)
 
