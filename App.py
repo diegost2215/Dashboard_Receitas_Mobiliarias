@@ -309,5 +309,5 @@ with st.container(border=True):
       4 - Os dados de repasses de ICMS foram extraídos do Portal da Transparência Municipal ("https://portaltransparencia.itajai.sc.gov.br/epublica-portal/#/itajai/portal?entidade=411"). Para 2026, os dados são parciais (até novembro);
       5 - Eventuais diferenças entre o Portal da Tranparência e dados aqui apresentados se dão em virtude do tipo de informação: No portal da transparência constam valores efetivamente arrecadados (inclusive dívida ativa, multas, juros, DESIF). Por sua vez, os valores aqui apresentados são os declarados pelos contribuintes em suas NFS-e.
       """
-  with st.expander("Observações:", expanded=False, *, key=None, icon=None, type="default", width="stretch"):
+  with st.expander("Observações:", expanded=False, type="default", width="stretch"):
     st.text(text_observations)
