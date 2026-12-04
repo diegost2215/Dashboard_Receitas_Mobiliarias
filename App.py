@@ -1,3 +1,4 @@
+
 import pandas as pd
 import streamlit as st
 from copy import deepcopy
@@ -51,15 +52,17 @@ def load_data():
     temp.insert(0, 'Ano', str(ano))
     VA_CNAE = pd.concat([VA_CNAE, temp], axis=0)
 
-
+  VA_CNAE['Seção Cnae'] = VA_CNAE['Grupo CNAE'].astype(str).str[:2].map(dimy4.cnae_grupos )
+  VA_CNAE['Divisão Cnae'] = VA_CNAE['Grupo CNAE'].astype(str).str[:2].map(dimy4.cnae_divisoes )
   VA_CNAE_Itajai = deepcopy(VA_CNAE[VA_CNAE['Codigo do Município']==81612])
-  VA_CNAE_Itajai['Seção Cnae'] = VA_CNAE_Itajai['Grupo CNAE'].astype(str).str[:2].map(dimy4.cnae_grupos )
-  VA_CNAE_Itajai['Divisão Cnae'] = VA_CNAE_Itajai['Grupo CNAE'].astype(str).str[:2].map(dimy4.cnae_divisoes )
 
 
-  return Dados_nfse, Arrecadacoes_Simples, VA_CNAE_Itajai, VA_IPM
 
-Dados_nfse, Arrecadacoes_Simples, VA_CNAE_Itajai, VA_IPM = load_data()
+
+
+  return Dados_nfse, Arrecadacoes_Simples, VA_CNAE_Itajai, VA_IPM, VA_CNAE
+
+Dados_nfse, Arrecadacoes_Simples, VA_CNAE_Itajai, VA_IPM, VA_CNAE = load_data()
 
 #construção das métricas
 
@@ -242,13 +245,18 @@ with st.container(border=True):
 
 
 with st.container(border=True):
-  dado_px_tree = st.pills('Selecione a Informação', options = ['ISS Total NFSE', 'Valor serviços', 'Valor Adicionado'],selection_mode ='single',
+  dado_px_tree = st.pills('Selecione a Informação', options = ['ISS Total NFSE', 'Valor serviços', 'Valor Adicionado-Itajaí', 'Valor Adicionado-SC'],selection_mode ='single',
                           default = 'Valor serviços', required =True)
 
-  if dado_px_tree == 'Valor Adicionado':
+  if dado_px_tree == 'Valor Adicionado-Itajaí':
     VA_anual_CNAE_Itajai = VA_CNAE_Itajai[VA_CNAE_Itajai['Ano']==str(ano_atual-1)]
     VA_anual_CNAE_Itajai['Valor Adicionado_div_mi'] = VA_anual_CNAE_Itajai['Valor Adicionado']/1000000
     fig_3a = px.treemap(VA_anual_CNAE_Itajai, path=['Ano','Seção Cnae', 'Divisão Cnae','Descrição Atividade'], values='Valor Adicionado_div_mi', maxdepth=2)
+    fig_3a.update_traces(texttemplate="%{label}</b><br>R$ %{value:,.2f} Mi.<br>%{percentRoot:.1%}")
+  elif dado_px_tree == 'Valor Adicionado-SC':
+    VA_CNAE_anual = VA_CNAE[VA_CNAE['Ano']==str(ano_atual-1)]
+    VA_CNAE_anual['Valor Adicionado_div_mi'] = VA_CNAE_anual['Valor Adicionado']/1000000
+    fig_3a = px.treemap(VA_CNAE_anual, path=['Ano','Seção Cnae', 'Divisão Cnae','Descrição Atividade'], values='Valor Adicionado_div_mi', maxdepth=2)
     fig_3a.update_traces(texttemplate="%{label}</b><br>R$ %{value:,.2f} Mi.<br>%{percentRoot:.1%}")
   else:
     df_px_tree = Dados_nfse[Dados_nfse['Ano']==str(ano_atual)]
@@ -295,12 +303,11 @@ with st.container(border=True):
 
 with st.container(border=True):
   text_observations = """
-      1 - As informações envolvendo valores de serviço foram extraídas do Portal NFSE e não incluem a DESIF (instituições financeiras).
-      2 - Salvo quando explícito, as informações de arrecadação de ISS não incluem a DESIF (instituições financeiras) e o Simples Nacional/MEI. Estes itens são apurados em sistemas apartados. Dados do Simples Nacional encontram-se disponíveis em "https://demonstrativos.apps.bb.com.br/arrecadacao-federal". Há uma discrepância de um mês em virtude do estimado "delay" entre as competências de declaração e arrecadação.
-      3 - O valor adicionado de ICMS, bem como IPM (Índice de Participação dos Municípios) são divulgados pela Receita Estadual ("https://www.sef.sc.gov.br/transparencias/valor-adicionado-por-municipio-e-atividade" e "https://www.sef.sc.gov.br/transparencias/valor-adicionado-e-indice-de-participacao-dos-municipios-no-icms").
-      4 - Os dados de repasses de ICMS foram extraídos do Portal da Transparência Municipal ("https://portaltransparencia.itajai.sc.gov.br/epublica-portal/#/itajai/portal?entidade=411"). Para 2026, os dados são parciais (até novembro)
+      1 - As informações envolvendo valores de serviço foram extraídas do Portal NFSE e não incluem a DESIF (instituições financeiras);
+      2 - Salvo quando explícito, as informações de arrecadação de ISS não incluem a DESIF (instituições financeiras) e o Simples Nacional/MEI. Estes itens são apurados em sistemas apartados. Dados do Simples Nacional encontram-se disponíveis em "https://demonstrativos.apps.bb.com.br/arrecadacao-federal". Há uma discrepância de um mês em virtude do estimado "delay" entre as competências de declaração e arrecadação;
+      3 - O valor adicionado de ICMS, bem como IPM (Índice de Participação dos Municípios) são divulgados pela Receita Estadual ("https://www.sef.sc.gov.br/transparencias/valor-adicionado-por-municipio-e-atividade" e "https://www.sef.sc.gov.br/transparencias/valor-adicionado-e-indice-de-participacao-dos-municipios-no-icms");
+      4 - Os dados de repasses de ICMS foram extraídos do Portal da Transparência Municipal ("https://portaltransparencia.itajai.sc.gov.br/epublica-portal/#/itajai/portal?entidade=411"). Para 2026, os dados são parciais (até novembro);
       5 - Eventuais diferenças entre o Portal da Tranparência e dados aqui apresentados se dão em virtude do tipo de informação: No portal da transparência constam valores efetivamente arrecadados (inclusive dívida ativa, multas, juros, DESIF). Por sua vez, os valores aqui apresentados são os declarados pelos contribuintes em suas NFS-e.
       """
-  with st.expander("Observações:", expanded=False, width="stretch"):
+  with st.expander("Observações:", expanded=False, *, key=None, icon=None, type="default", width="stretch"):
     st.text(text_observations)
-
